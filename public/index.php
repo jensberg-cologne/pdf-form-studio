@@ -137,6 +137,7 @@ ksort($pages);
     <h1>PDF Form Studio</h1>
 
     <p>Automatische HTML-Formulargenerierung</p>
+    <p>Füllen Sie das Formular gemeinsam mit dem Versicherungsnehmer aus. Tippen Sie anschließend auf den Button, um das ausgefüllte PDF im PDF-Viewer zu öffnen. Dort können Sie es prüfen und speichern.</p>
 
     <h2 class="pdf-document-title">
     <?= h((string) ($pdfProfile['title'] ?? '')) ?>
