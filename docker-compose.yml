@@ -1,0 +1,65 @@
+services:
+
+  php:
+    build: .
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    volumes:
+      - ./public:/var/www/html
+      - ./src:/var/www/src
+      - ./storage:/var/www/storage
+
+    environment:
+      GOTENBERG_URL: http://gotenberg:3000
+
+    depends_on:
+      - gotenberg
+
+    restart: unless-stopped
+
+
+  gotenberg:
+    image: gotenberg/gotenberg:9
+
+    restart: unless-stopped
+
+
+  ngrok:
+    image: ngrok/ngrok:latest
+
+    profiles:
+      - public
+
+    environment:
+      NGROK_AUTHTOKEN: ${NGROK_AUTHTOKEN}
+
+    ports:
+      - "127.0.0.1:4040:4040"
+
+    command:
+      - http
+      - php:80
+      - --log=stdout
+      - --log-level=info
+
+    depends_on:
+      - php
+
+    restart: unless-stopped
+  
+  analytics:
+    build: .
+    ports:
+      - "127.0.0.1:8081:80"
+    volumes:
+      - ./analytics:/var/www/html:ro
+      - ./storage/analytics:/var/www/storage/analytics
+    networks:
+      - analytics_network
+    restart: unless-stopped
+
+networks:
+  analytics_network:
+    driver: bridge
