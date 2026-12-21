@@ -29,9 +29,10 @@ COPY storage/templates/ /var/www/storage/templates/
 
 # Laufzeitverzeichnisse anlegen und Apache Leserechte geben
 RUN mkdir -p /var/www/storage/output /var/www/storage/analytics \
-    && chown -R www-data:www-data /var/www/html /var/www/src /var/www/analytics /var/www/storage \
+    && chown -R www-data:www-data /var/www/html /var/www/analytics /var/www/storage \
     && find /var/www -type d -exec chmod 755 {} \; \
     && find /var/www -type f -exec chmod 644 {} \;
+
 
 # Render leitet HTTP an den Port 80 des Containers weiter.
 EXPOSE 80
