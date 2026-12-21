@@ -23,7 +23,7 @@ WORKDIR /var/www/html
 
 # App-Dateien in die Verzeichnisstruktur kopieren, die der PHP-Code erwartet
 COPY public/ /var/www/html/public/
-COPY src/ /var/www/src/
+COPY src/ /var/www/html/src/
 COPY analytics/ /var/www/analytics/
 COPY storage/templates/ /var/www/storage/templates/
 
