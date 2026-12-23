@@ -21,7 +21,7 @@ services:
 
 
   gotenberg:
-    image: gotenberg/gotenberg:9
+    image: gotenberg/gotenberg:9.11.0
 
     restart: unless-stopped
 
