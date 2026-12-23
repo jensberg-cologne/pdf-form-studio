@@ -72,11 +72,10 @@ class GotenbergClient
         return $response;
     }
 
-
-    // ==================================================
-    // PDF FLATTEN
-    // ==================================================
-
+    /**
+     * Formularfelder mit Gotenberg in die PDF-Seiten einbrennen.
+     * Danach sind die Felder nicht mehr interaktiv.
+     */
     public function flattenPdf(string $pdfContent): string
     {
         if (!str_starts_with($pdfContent, '%PDF-')) {
@@ -85,36 +84,16 @@ class GotenbergClient
             );
         }
 
-        $input = null;
-        $output = null;
+        $input = tempnam(sys_get_temp_dir(), 'flatten_input_');
+
+        if ($input === false) {
+            throw new RuntimeException(
+                'Temporäre PDF-Datei konnte nicht erstellt werden.'
+            );
+        }
 
         try {
-
-            // Temporäre Dateien erstellen.
-
-            $input = tempnam(
-                sys_get_temp_dir(),
-                'flatten_input_'
-            );
-
-            $output = tempnam(
-                sys_get_temp_dir(),
-                'flatten_output_'
-            );
-
-            if ($input === false || $output === false) {
-                throw new RuntimeException(
-                    'Temporäre Flatten-Dateien konnten nicht erstellt werden.'
-                );
-            }
-
-
-            // PDF temporär speichern.
-
-            $writtenBytes = file_put_contents(
-                $input,
-                $pdfContent
-            );
+            $writtenBytes = file_put_contents($input, $pdfContent);
 
             if ($writtenBytes !== strlen($pdfContent)) {
                 throw new RuntimeException(
@@ -122,83 +101,35 @@ class GotenbergClient
                 );
             }
 
-
-            // PDF mit QPDF verflachen.
-
-            $command =
-                'qpdf '
-                . '--generate-appearances '
-                . '--flatten-annotations=all '
-                . escapeshellarg($input)
-                . ' '
-                . escapeshellarg($output)
-                . ' 2>&1';
-
-            $commandOutput = [];
-            $exitCode = 0;
-
-            exec(
-                $command,
-                $commandOutput,
-                $exitCode
+            $result = $this->request(
+                '/forms/pdf/flatten-form',
+                [
+                    'files' => new CURLFile(
+                        $input,
+                        'application/pdf',
+                        'formular.pdf'
+                    )
+                ]
             );
 
-
-            // Ergebnis überprüfen.
-
-            if ($exitCode !== 0) {
+            if (!str_starts_with($result, '%PDF-')) {
                 throw new RuntimeException(
-                    'PDF-Flatten fehlgeschlagen: '
-                    . implode("\n", $commandOutput)
-                );
-            }
-
-
-            // Verflachtes PDF einlesen.
-
-            $result = file_get_contents($output);
-
-            if (
-                $result === false ||
-                !str_starts_with($result, '%PDF-')
-            ) {
-                throw new RuntimeException(
-                    'Flatten hat kein gültiges PDF erzeugt.'
+                    'Gotenberg hat keine gültige PDF-Antwort geliefert.'
                 );
             }
 
             return $result;
-
         } finally {
-
-            // Temporäre Dateien löschen.
-
-            if (
-                is_string($input) &&
-                is_file($input)
-            ) {
+            if (is_file($input)) {
                 unlink($input);
-            }
-
-            if (
-                is_string($output) &&
-                is_file($output)
-            ) {
-                unlink($output);
             }
         }
     }
 
-
-    // ==================================================
-    // PDF/UA-VALIDIERUNG
-    // ==================================================
-
     public function validatePdf(
         string $pdf,
         string $profile
-    ): array
-    {
+    ): array {
         if (!is_file($pdf)) {
             throw new RuntimeException(
                 'PDF-Datei nicht gefunden.'
