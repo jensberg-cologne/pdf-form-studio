@@ -20,7 +20,7 @@ require_once __DIR__ . '/../src/FieldValidator.php';
 
 // false = Flatten deaktiviert
 
-$flatten_output_pdf = false;
+$flatten_output_pdf = true;
 
 // ==================================================
 
